@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="daylight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNIP // Kinetic Scissor Studio</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Real Scannable QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+  <style>
+    /* ===================================================================== */
+    /* DUAL THEME DESIGN TOKENS (DAYLIGHT SWISS-EDITORIAL & OBSIDIAN)        */
+    /* ===================================================================== */
+    :root,
+    [data-theme="daylight"] {
+      --bg-page: #F4F3EE;
+      --bg-surface: #FFFFFF;
+      --bg-tray: #EBEAE3;
+      --ink: #111111;
+      --muted: #5C5C66;
+      --hairline: #D8D6CE;
+      --hairline-strong: #B8B5AA;
+      --accent: #E63B1E;
+      --accent-hover: #CC3015;
+      --emerald: #0D9468;
+      --amber: #D97706;
+      --crimson: #DC2626;
+      --mat-dot: rgba(17, 17, 17, 0.12);
+      --blade-fill: #2A2A2E;
+      --blade-edge: #E5E5E0;
+      --blade-stroke: #111111;
+      --handle-fill: #18181B;
+      --shadow-dock: 0 3px 0 rgba(17, 17, 17, 0.05);
+    }
+
+    [data-theme="obsidian"] {
+      --bg-page: #0A0A0B;
+      --bg-surface: #121215;
+      --bg-tray: #18181C;
+      --ink: #F4F4F2;
+      --muted: #8A8A93;
+      --hairline: #242429;
+      --hairline-strong: #363640;
+      --accent: #FF4D1C;
+      --accent-hover: #FF6236;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --mat-dot: rgba(244, 244, 242, 0.09);
+      --blade-fill: #D4D4D8;
+      --blade-edge: #FFFFFF;
+      --blade-stroke: #0A0A0B;
+      --handle-fill: #E4E4E7;
+      --shadow-dock: 0 4px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      background-image: radial-gradient(var(--mat-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      transition: background-color 220ms ease, color 220ms ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Semantic Helpers */
+    .bg-surface { background-color: var(--bg-surface); }
+    .bg-tray { background-color: var(--bg-tray); }
+    .border-h { border-color: var(--hairline); }
+    .border-hs { border-color: var(--hairline-strong); }
+    .text-ink { color: var(--ink); }
+    .text-muted { color: var(--muted); }
+    .text-accent { color: var(--accent); }
+    .bg-accent { background-color: var(--accent); }
+
+    /* ===================================================================== */
+    /* HEADER SHEARED-LINK LOGO MICRO-INTERACTIONS                           */
+    /* ===================================================================== */
+    .logo-upper {
+      transform: translate(-2.2px, -2.2px);
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .logo-lower {
+      transform: translate(2.2px, 2.2px);
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .logo-blade {
+      transform-origin: 32px 32px;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), stroke 220ms ease;
+    }
+    .brand-btn:hover .logo-upper { transform: translate(-4.2px, -4.2px); }
+    .brand-btn:hover .logo-lower { transform: translate(4.2px, 4.2px); }
+    .brand-btn:hover .logo-blade { transform: scale(1.12); }
+
+    .brand-btn.is-cutting .logo-upper { animation: logoPulseU 340ms ease-in-out infinite; }
+    .brand-btn.is-cutting .logo-lower { animation: logoPulseL 340ms ease-in-out infinite; }
+    @keyframes logoPulseU {
+      0%, 100% { transform: translate(-2.2px, -2.2px); }
+      50% { transform: translate(-5px, -5px); }
+    }
+    @keyframes logoPulseL {
+      0%, 100% { transform: translate(2.2px, 2.2px); }
+      50% { transform: translate(5px, 5px); }
+    }
+    .brand-btn.is-success .logo-blade { stroke: var(--emerald); }
+
+    /* Sliding Pill Indicator */
+    .sliding-pill {
+      transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), width 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, width;
+    }
+
+    /* ===================================================================== */
+    /* SCULPTURAL IN-PLACE COMMAND DOCK (overflow: visible for Giant Scissor)*/
+    /* ===================================================================== */
+    .command-dock {
+      position: relative;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: var(--shadow-dock);
+      overflow: visible;
+      transition: border-color 180ms ease, box-shadow 200ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .command-dock:focus-within {
+      border-color: var(--ink);
+    }
+    .command-dock.is-invalid {
+      border-color: var(--crimson);
+      animation: dockShake 340ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes dockShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+    }
+    .command-dock.is-recoil {
+      animation: dockRecoil 140ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes dockRecoil {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(3px) scale(0.994); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* Smooth Grid-Row Accordion (0fr -> 1fr) */
+    .accordion-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .accordion-grid.is-open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Animated SVG Checkmark Draw-In */
+    .check-draw {
+      stroke-dasharray: 26;
+      stroke-dashoffset: 26;
+      transition: stroke-dashoffset 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .is-copied .check-draw {
+      stroke-dashoffset: 0;
+    }
+
+    /* Floating +1 Pop */
+    .float-plus-one {
+      position: absolute;
+      right: 10px;
+      top: -6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--accent);
+      pointer-events: none;
+      animation: floatPlus 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 30;
+    }
+    @keyframes floatPlus {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      40% { opacity: 1; transform: translateY(-14px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+
+    /* ===================================================================== */
+    /* VAULT ROWS & SHEAR-TO-DELETE ANIMATION                                */
+    /* ===================================================================== */
+    .vault-row-wrap {
+      position: relative;
+      overflow: hidden;
+      transition: max-height 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 260ms ease;
+      max-height: 140px;
+    }
+    .vault-row-wrap.is-collapsed {
+      max-height: 0;
+      opacity: 0;
+      border-bottom-width: 0;
+    }
+    .shear-slash-line {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .shear-slash-line.is-slashing {
+      animation: razorSlash 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes razorSlash {
+      0% { transform: scaleX(0); opacity: 1; }
+      75% { transform: scaleX(1); opacity: 1; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+    .shear-half-top,
+    .shear-half-bottom {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-color: var(--bg-surface);
+      z-index: 20;
+      transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 340ms ease;
+    }
+    .shear-half-top { clip-path: inset(0 0 50% 0); }
+    .shear-half-bottom { clip-path: inset(50% 0 0 0); }
+    .is-sheared .shear-half-top {
+      transform: translateY(-10px) rotate(-0.8deg);
+      opacity: 0;
+    }
+    .is-sheared .shear-half-bottom {
+      transform: translateY(10px) rotate(0.8deg);
+      opacity: 0;
+    }
+
+    /* Slide-Over Drawers */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      background-color: var(--bg-page);
+      border-left: 1px solid var(--hairline-strong);
+      transform: translateX(100%);
+      transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-backdrop.is-open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* SVG Bar Growth */
+    .chart-bar {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: barRise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes barRise {
+      0% { transform: scaleY(0); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Toast */
+    .toast-item {
+      animation: toastSlide 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[var(--accent)] selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- SLIM TOP HEADER                                                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 h-16 border-b border-h" style="background-color: color-mix(in srgb, var(--bg-page) 92%, transparent); backdrop-filter: blur(10px);">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+
+      <!-- Left: Animated SNIP Sheared-Link Logo -->
+      <button id="brand-logo-btn" type="button" class="brand-btn flex items-center gap-2.5 focus:outline-none">
+        <span class="w-8 h-8 rounded-md bg-surface border border-hs flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none" class="overflow-visible" aria-hidden="true">
+            <defs>
+              <clipPath id="nav-u"><polygon points="-14,-14 78,-14 -14,78" /></clipPath>
+              <clipPath id="nav-l"><polygon points="78,-14 78,78 -14,78" /></clipPath>
+            </defs>
+            <g class="logo-upper">
+              <g clip-path="url(#nav-u)">
+                <rect x="10" y="18" width="44" height="28" rx="14" stroke="var(--ink)" stroke-width="6.5" />
+                <line x1="22" y1="32" x2="42" y2="32" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" />
+              </g>
+            </g>
+            <g class="logo-lower">
+              <g clip-path="url(#nav-l)">
+                <rect x="10" y="18" width="44" height="28" rx="14" stroke="var(--ink)" stroke-width="6.5" />
+                <line x1="22" y1="32" x2="42" y2="32" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" />
+              </g>
+            </g>
+            <line class="logo-blade" x1="53" y1="11" x2="11" y2="53" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="square" />
+          </svg>
+        </span>
+        <span class="font-display font-bold text-lg tracking-[-0.04em] text-ink">SNIP<span class="text-accent">.</span></span>
+      </button>
+
+      <!-- Center: Shorten / Vault Switcher -->
+      <nav aria-label="Primary Views" class="relative inline-flex items-center p-1 rounded-lg bg-surface border border-h">
+        <div id="nav-pill" class="sliding-pill absolute top-1 bottom-1 left-1 rounded-md pointer-events-none" style="background-color: var(--ink);" aria-hidden="true"></div>
+        <button id="tab-shorten" type="button" role="tab" aria-selected="true"
+          class="relative z-10 px-3 sm:px-4 py-1.5 rounded-md font-mono text-[11px] sm:text-xs font-medium transition-colors" style="color: var(--bg-surface);">
+          Shorten
+        </button>
+        <button id="tab-vault" type="button" role="tab" aria-selected="false"
+          class="relative z-10 px-3 sm:px-4 py-1.5 rounded-md font-mono text-[11px] sm:text-xs font-medium text-muted hover:text-ink transition-colors flex items-center gap-1.5">
+          <span>Vault</span>
+          <span id="nav-vault-count" class="tabular-nums px-1.5 py-0.5 rounded text-[10px] leading-none bg-tray text-ink border border-h">5</span>
+        </button>
+      </nav>
+
+      <!-- Right: API Online Pill, API Docs, Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-h font-mono text-[11px] text-muted">
+          <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background: var(--emerald);"></span>
+          <span>API ONLINE</span>
+        </span>
+
+        <button id="open-api-docs-btn" type="button"
+          class="h-8 px-2.5 rounded-md bg-surface border border-hs hover:border-[var(--ink)] font-mono text-[11px] text-ink flex items-center gap-1.5 transition-colors">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span class="hidden sm:inline">API Docs</span>
+        </button>
+
+        <button id="theme-toggle-btn" type="button" title="Toggle Daylight / Obsidian Theme"
+          class="h-8 px-2.5 rounded-md bg-surface border border-hs hover:border-[var(--ink)] font-mono text-[11px] text-ink flex items-center gap-1.5 transition-colors">
+          <span id="theme-icon" class="text-xs leading-none">&#9728;</span>
+          <span id="theme-label" class="hidden sm:inline">Daylight</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 01: ULTRA-CLEAN SHORTEN WORKSPACE (IN-PLACE SCISSOR BAR)         -->
+  <!-- ===================================================================== -->
+  <main id="view-shorten" class="flex-1 flex flex-col justify-center px-4 sm:px-6 py-12 sm:py-20">
+    <div class="w-full max-w-3xl mx-auto flex flex-col gap-6">
+
+      <!-- Editorial Headline + Compression Ratio Indicator -->
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-muted flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            <span>Swiss-Editorial Link Telemetry</span>
+          </span>
+
+          <!-- Subtle Slow-Mo & Sound Controls -->
+          <div class="flex items-center gap-2">
+            <button id="slowmo-toggle-btn" type="button" aria-pressed="false"
+              class="px-2 py-0.5 rounded bg-surface border border-h hover:border-[var(--ink)] font-mono text-[10px] text-muted transition-colors">
+              0.5x Slow-Mo
+            </button>
+            <button id="sound-toggle-btn" type="button" aria-pressed="true"
+              class="px-2 py-0.5 rounded bg-surface border border-h hover:border-[var(--ink)] font-mono text-[10px] text-ink transition-colors">
+              SFX: ON
+            </button>
+          </div>
+        </div>
+
+        <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-ink leading-[1.06]">
+          Paste a long URL. Watch it get <span class="text-accent">snipped</span>.
+        </h1>
+
+        <!-- Live Compression Ratio Bar -->
+        <div class="mt-6 pt-4 border-t border-h">
+          <div class="flex items-center justify-between font-mono text-[11px] text-muted mb-1.5">
+            <span id="compression-readout" class="tabular-nums">0 CHARS &rarr; 20 CHARS &middot; 0% SHORTER</span>
+            <span id="host-readout">HOST: localhost:3000</span>
+          </div>
+          <div class="w-full h-[3px] rounded-full bg-tray overflow-hidden">
+            <div id="compression-bar" class="h-full w-0 bg-accent transition-all duration-300 ease-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SCULPTURAL IN-PLACE COMMAND BAR (SCISSOR CUTS DIRECTLY HERE!)       -->
+      <!-- =================================================================== -->
+      <form id="snip-form" novalidate class="relative">
+        <div id="command-dock" class="command-dock rounded-xl">
+
+          <!-- Main Input Row (overflow: visible so Giant Scissor & Falling Tail protrude cleanly) -->
+          <div class="relative flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 sm:p-3 overflow-visible">
+
+            <!-- Input + In-Place Split Tape Overlay Wrapper -->
+            <div class="relative flex items-center flex-1 min-w-0 gap-2.5 px-2 h-11">
+              <svg id="dock-link-icon" class="text-muted shrink-0 transition-opacity duration-150" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+
+              <!-- Standard Live Input -->
+              <input id="url-input" type="url" autocomplete="off" spellcheck="false"
+                placeholder="https://paste-your-long-url-here..."
+                aria-label="Long URL to shorten"
+                class="w-full py-2 bg-transparent font-mono text-sm text-ink placeholder:text-muted/55 focus:outline-none" />
+
+              <!-- IN-PLACE SPLIT URL TAPE OVERLAY (Exact same font & position as input!) -->
+              <div id="inplace-tape" class="hidden absolute inset-0 left-8 right-1 flex items-center pointer-events-none overflow-visible z-20">
+                <!-- Left Kept Segment (~28%) -->
+                <div id="tape-left" class="relative h-full flex items-center overflow-hidden whitespace-nowrap font-mono text-sm font-semibold text-ink pr-1.5" style="max-width: 100%;">
+                  <span id="tape-left-text"></span>
+                </div>
+
+                <!-- Vertical Cut Seam + Flash + Sparks Anchor -->
+                <div id="tape-cut-anchor" class="relative h-12 flex items-center justify-center shrink-0">
+                  <!-- Dashed Vermilion Cut Guide -->
+                  <div id="cut-guide-line" class="h-12 border-l-2 border-dashed opacity-0 transition-opacity duration-150" style="border-color: var(--accent);"></div>
+                  <!-- Bright Vermilion Flash -->
+                  <div id="cut-flash-line" class="absolute inset-y-0 -left-[1px] w-[3px] opacity-0 pointer-events-none" style="background: var(--accent); box-shadow: 0 0 14px var(--accent);"></div>
+                  <!-- 16 Radial Sparks Container -->
+                  <div id="sparks-anchor" class="absolute top-1/2 left-0 pointer-events-none z-40"></div>
+                </div>
+
+                <!-- Right Highlighted Excess Tail (~72% - Physically breaks off & falls!) -->
+                <div id="tape-right" class="h-8 flex items-center px-1.5 rounded-r font-mono text-sm whitespace-nowrap overflow-hidden origin-left"
+                  style="background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--muted);">
+                  <span id="tape-right-text" class="truncate"></span>
+                </div>
+              </div>
+
+              <!-- IN-PLACE SNIPPED RESULT OVERLAY (Shows after cipher scramble) -->
+              <div id="inplace-result" class="hidden absolute inset-0 left-8 right-1 flex items-center justify-between gap-2 z-20">
+                <a id="inplace-short-link" href="#" class="font-mono font-bold text-sm sm:text-base text-ink hover:text-accent transition-colors truncate">
+                  localhost:3000/x7Kp2
+                </a>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="inplace-pct-badge" class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold tabular-nums bg-tray text-ink border border-h">
+                    -82%
+                  </span>
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold tracking-wide"
+                    style="background: color-mix(in srgb, var(--emerald) 15%, transparent); color: var(--emerald);">
+                    SNIPPED &check;
+                  </span>
+                </div>
+              </div>
+
+              <!-- GIANT INDUSTRIAL VECTOR SCISSOR (Protrudes directly over the input bar!) -->
+              <svg id="giant-scissor" width="188" height="148" viewBox="0 0 220 170" fill="none"
+                class="hidden absolute z-40 pointer-events-none overflow-visible"
+                style="top: -54px; left: 28%; margin-left: -92px; opacity: 0; transform: translate(140px, -95px) rotate(-14deg);"
+                aria-hidden="true">
+                <!-- Upper Blade + Lower Ring (Pivot at 92, 85) -->
+                <g id="scissor-upper" style="transform-origin: 92px 85px; transform: rotate(0deg);">
+                  <path d="M 92 78 L 20 84 L 8 85 L 22 90 L 94 92 L 132 104 L 138 94 L 104 82 Z"
+                    fill="var(--blade-fill)" stroke="var(--blade-stroke)" stroke-width="1.5" />
+                  <line x1="16" y1="85" x2="92" y2="85" stroke="var(--accent)" stroke-width="1.8" />
+                  <line x1="22" y1="83" x2="86" y2="83" stroke="var(--blade-edge)" stroke-width="1" opacity="0.7" />
+                  <path d="M 134 98 C 148 104, 162 128, 184 128 C 202 128, 212 114, 210 100 C 208 86, 192 78, 174 84 C 160 88, 148 94, 134 98 Z"
+                    fill="none" stroke="var(--handle-fill)" stroke-width="7" />
+                </g>
+                <!-- Lower Blade + Upper Ring (Pivot at 92, 85) -->
+                <g id="scissor-lower" style="transform-origin: 92px 85px; transform: rotate(0deg);">
+                  <path d="M 92 92 L 20 86 L 8 85 L 22 80 L 94 78 L 132 66 L 138 76 L 104 88 Z"
+                    fill="var(--blade-fill)" stroke="var(--blade-stroke)" stroke-width="1.5" />
+                  <line x1="16" y1="85" x2="92" y2="85" stroke="var(--accent)" stroke-width="1.8" />
+                  <path d="M 134 72 C 148 66, 162 42, 184 42 C 202 42, 212 56, 210 70 C 208 84, 192 92, 174 86 C 160 82, 148 76, 134 72 Z"
+                    fill="none" stroke="var(--handle-fill)" stroke-width="7" />
+                </g>
+                <!-- Signal Vermilion Pivot Bolt -->
+                <circle cx="92" cy="85" r="7.5" fill="var(--accent)" stroke="var(--blade-stroke)" stroke-width="1.5" />
+                <line x1="88" y1="85" x2="96" y2="85" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+            </div>
+
+            <!-- Action Buttons (Right Side of Input Bar) -->
+            <div id="dock-actions" class="flex items-center justify-end gap-2 shrink-0 z-10">
+              <button id="options-toggle-btn" type="button" aria-expanded="false" aria-controls="options-accordion"
+                class="h-10 px-3 rounded-lg bg-tray border border-hs hover:border-[var(--ink)] text-ink font-mono text-xs font-medium flex items-center gap-1.5 transition-colors">
+                <svg id="options-chevron" class="transition-transform duration-200" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+                <span>Options</span>
+              </button>
+
+              <button id="snip-submit-btn" type="submit"
+                class="h-10 px-5 rounded-lg bg-accent hover:bg-[var(--accent-hover)] active:scale-[0.98] text-white font-display font-bold text-sm tracking-tight flex items-center gap-1.5 transition-all">
+                <span>SNIP IT</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Validation Error -->
+          <div id="dock-error" class="hidden px-4 py-2 border-t border-h font-mono text-xs flex items-center gap-2 rounded-b-xl"
+            style="color: var(--crimson); background: color-mix(in srgb, var(--crimson) 7%, transparent);">
+            <span class="font-bold">INVALID URL</span>
+            <span>&middot;</span>
+            <span id="dock-error-text">Include http:// or https:// protocol.</span>
+          </div>
+
+          <!-- Collapsible Options Tray (Custom Alias + Expiration) -->
+          <div id="options-accordion" class="accordion-grid border-t border-h bg-tray rounded-b-xl">
+            <div class="accordion-inner">
+              <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label for="alias-input" class="font-mono text-[11px] uppercase tracking-wider text-muted">Custom Alias</label>
+                    <span id="alias-badge" class="font-mono text-[10px] font-semibold text-muted">OPTIONAL</span>
+                  </div>
+                  <div class="flex items-center rounded-lg bg-surface border border-hs focus-within:border-[var(--ink)] overflow-hidden">
+                    <span id="alias-prefix" class="px-2.5 py-1.5 bg-tray border-r border-h font-mono text-xs text-muted select-none">localhost:3000/</span>
+                    <input id="alias-input" type="text" maxlength="28" autocomplete="off" spellcheck="false" placeholder="custom-slug"
+                      class="w-full px-2.5 py-1.5 bg-transparent font-mono text-xs text-ink placeholder:text-muted/50 focus:outline-none" />
+                  </div>
+                </div>
+
+                <div>
+                  <span class="block font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">Expiration</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="inline-flex items-center p-0.5 rounded-lg bg-surface border border-hs gap-0.5">
+                      <button type="button" data-exp="never" class="exp-pill px-2.5 py-1 rounded-md font-mono text-xs font-medium" style="background: var(--ink); color: var(--bg-surface);">Never</button>
+                      <button type="button" data-exp="24h" class="exp-pill px-2.5 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">24h</button>
+                      <button type="button" data-exp="7d" class="exp-pill px-2.5 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">7d</button>
+                      <button type="button" data-exp="30d" class="exp-pill px-2.5 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">30d</button>
+                    </div>
+                    <input id="custom-expiry-input" type="datetime-local" aria-label="Custom expiration date"
+                      class="px-2 py-1 rounded-lg bg-surface border border-hs font-mono text-[11px] text-ink focus:outline-none focus:border-[var(--ink)]" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHASE 5: SEAMLESS ATTACHED RECEIPT ACTION TRAY (0fr -> 1fr directly below bar!) -->
+          <div id="receipt-accordion" class="accordion-grid border-t border-dashed border-hs bg-tray/70 rounded-b-xl">
+            <div class="accordion-inner">
+              <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Left: Actions + Expiry + Destination -->
+                <div class="flex flex-col gap-3 min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+                    <span id="receipt-expiry-badge" class="px-2 py-0.5 rounded bg-surface border border-h text-ink">NO EXPIRY</span>
+                    <span class="truncate" id="receipt-orig-url" title=""></span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <!-- Copy Link Button -->
+                    <button id="receipt-copy-btn" type="button"
+                      class="h-9 px-3.5 rounded-lg font-mono text-xs font-medium flex items-center gap-2 transition-colors"
+                      style="background: var(--ink); color: var(--bg-surface);">
+                      <svg id="copy-icon-clip" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      <svg id="copy-icon-check" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3">
+                        <path class="check-draw" d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span id="receipt-copy-text">Copy Link</span>
+                    </button>
+
+                    <!-- Test Redirect -->
+                    <button id="receipt-redirect-btn" type="button"
+                      class="relative h-9 px-3.5 rounded-lg bg-surface border border-hs hover:border-[var(--ink)] font-mono text-xs font-medium text-ink flex items-center gap-1.5 transition-colors">
+                      <span>Test Redirect</span>
+                      <span id="receipt-clicks-count" class="tabular-nums px-1.5 py-0.5 rounded bg-tray border border-h text-[10px]">0</span>
+                    </button>
+
+                    <!-- + Snip Another -->
+                    <button id="snip-another-btn" type="button"
+                      class="h-9 px-3.5 rounded-lg bg-accent hover:bg-[var(--accent-hover)] text-white font-mono text-xs font-semibold transition-colors">
+                      + Snip Another
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right: Compact Scannable QR Code (White Quiet-Zone Frame) -->
+                <div class="flex items-center gap-3 shrink-0">
+                  <div id="receipt-qr-box" class="p-2 rounded-lg bg-white border border-hs shrink-0"></div>
+                  <div class="flex flex-col gap-1.5">
+                    <button id="receipt-dl-png" type="button" class="px-2.5 py-1 rounded bg-surface border border-hs hover:border-[var(--ink)] font-mono text-[11px] text-ink transition-colors">PNG</button>
+                    <button id="receipt-dl-svg" type="button" class="px-2.5 py-1 rounded bg-surface border border-hs hover:border-[var(--ink)] font-mono text-[11px] text-ink transition-colors">SVG</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+      <!-- Quick 1-Click Sample Long URL Pill -->
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-muted">Try it:</span>
+          <button id="sample-url-btn" type="button"
+            class="px-3 py-1 rounded-md bg-surface border border-h hover:border-[var(--ink)] text-ink transition-colors">
+            Sample Long URL &rarr;
+          </button>
+        </div>
+        <span class="text-[11px] text-muted hidden sm:inline">Press <kbd class="px-1.5 py-0.5 rounded bg-surface border border-h text-ink">Enter</kbd> to snip in-place</span>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 02: VAULT (TELEMETRY + SHEAR-TO-DELETE LEDGER)                   -->
+  <!-- ===================================================================== -->
+  <section id="view-vault" class="hidden flex-1 px-4 sm:px-6 py-8 sm:py-10">
+    <div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+      <!-- Typographic Telemetry Strip -->
+      <div class="bg-surface border border-h rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[var(--hairline)]">
+        <div class="p-5 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Total Links</span>
+          <span id="stat-links" class="font-display font-bold text-3xl tabular-nums text-ink">0</span>
+        </div>
+        <div class="p-5 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Total Clicks</span>
+          <span id="stat-clicks" class="font-display font-bold text-3xl tabular-nums text-ink">0</span>
+        </div>
+        <div class="p-5 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Active %</span>
+          <span id="stat-active" class="font-display font-bold text-3xl tabular-nums" style="color: var(--emerald);">0%</span>
+        </div>
+        <div class="p-5 flex flex-col gap-1 min-w-0">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Top Link</span>
+          <span id="stat-top" class="font-mono font-bold text-lg sm:text-xl text-accent truncate mt-1">&mdash;</span>
+        </div>
+      </div>
+
+      <!-- Search, Filter Pills & Sort -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="vault-search" type="search" placeholder="Search code, alias, or destination URL..."
+            class="w-full pl-9 pr-3 py-2 rounded-lg bg-surface border border-hs focus:border-[var(--ink)] font-mono text-xs text-ink placeholder:text-muted/60 focus:outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative inline-flex items-center p-1 rounded-lg bg-surface border border-h" role="group">
+            <div id="filter-pill" class="sliding-pill absolute top-1 bottom-1 left-1 rounded-md pointer-events-none" style="background: var(--ink);"></div>
+            <button type="button" data-filter="all" class="v-filter relative z-10 px-3 py-1 rounded-md font-mono text-xs" style="color: var(--bg-surface);">All</button>
+            <button type="button" data-filter="active" class="v-filter relative z-10 px-3 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">Active</button>
+            <button type="button" data-filter="expiring" class="v-filter relative z-10 px-3 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">Expiring</button>
+            <button type="button" data-filter="expired" class="v-filter relative z-10 px-3 py-1 rounded-md font-mono text-xs text-muted hover:text-ink">Expired</button>
+          </div>
+
+          <select id="vault-sort" aria-label="Sort links"
+            class="px-3 py-2 rounded-lg bg-surface border border-hs font-mono text-xs text-ink focus:outline-none">
+            <option value="clicks">Most Clicks</option>
+            <option value="newest">Newest</option>
+            <option value="expiring">Expiring Soon</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="bg-surface border border-h rounded-xl overflow-hidden">
+        <div class="hidden md:grid grid-cols-[1.3fr_1.6fr_0.9fr_0.9fr_auto] gap-4 px-5 py-3 border-b border-h bg-tray font-mono text-[11px] uppercase tracking-wider text-muted">
+          <span>Short URL</span>
+          <span>Destination</span>
+          <span class="text-right">Clicks</span>
+          <span>Status</span>
+          <span class="text-right">Actions</span>
+        </div>
+        <div id="vault-rows" class="divide-y divide-[var(--hairline)]"></div>
+        <div id="vault-empty" class="hidden p-10 text-center font-mono text-xs text-muted">No links match your filter.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- INSPECTOR SLIDE-OVER DRAWER                                           -->
+  <!-- ===================================================================== -->
+  <div id="inspector-backdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex justify-end" aria-hidden="true">
+    <aside role="dialog" aria-modal="true" class="drawer-panel w-full max-w-lg h-full flex flex-col overflow-y-auto">
+      <div class="sticky top-0 z-10 px-6 py-4 border-b border-h flex items-center justify-between gap-3" style="background: var(--bg-page);">
+        <div class="min-w-0">
+          <span id="insp-status" class="inline-block px-2 py-0.5 rounded font-mono text-[10px] font-semibold uppercase mb-1">ACTIVE</span>
+          <h2 id="insp-short" class="font-mono font-bold text-lg text-ink truncate">localhost:3000/launch</h2>
+        </div>
+        <button id="close-insp-btn" type="button" aria-label="Close Inspector"
+          class="w-8 h-8 rounded-md bg-surface border border-hs flex items-center justify-center text-ink">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col gap-5">
+        <!-- 24H / 7D / 30D Analytics Bar Chart -->
+        <div class="bg-surface border border-h rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted block">Click Analytics</span>
+              <span id="insp-clicks" class="font-display font-bold text-2xl tabular-nums text-ink">0 clicks</span>
+            </div>
+            <div class="inline-flex p-0.5 rounded-md bg-tray border border-h font-mono text-[11px]">
+              <button type="button" data-range="24h" class="r-tab px-2 py-0.5 rounded text-muted">24H</button>
+              <button type="button" data-range="7d" class="r-tab px-2 py-0.5 rounded font-semibold" style="background: var(--ink); color: var(--bg-surface);">7D</button>
+              <button type="button" data-range="30d" class="r-tab px-2 py-0.5 rounded text-muted">30D</button>
+            </div>
+          </div>
+          <div class="relative">
+            <div id="insp-tooltip" class="hidden absolute top-0 right-0 px-2 py-0.5 rounded font-mono text-[10px] tabular-nums" style="background: var(--ink); color: var(--bg-surface);"></div>
+            <svg viewBox="0 0 360 124" class="w-full h-32 overflow-visible">
+              <line x1="0" y1="20" x2="360" y2="20" stroke="var(--hairline)" stroke-dasharray="3 3" />
+              <line x1="0" y1="60" x2="360" y2="60" stroke="var(--hairline)" stroke-dasharray="3 3" />
+              <line x1="0" y1="100" x2="360" y2="100" stroke="var(--hairline-strong)" />
+              <g id="insp-bars"></g>
+              <g id="insp-labels"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Recent Click Timestamps -->
+        <div class="bg-surface border border-h rounded-xl p-4">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted block mb-2">Recent Click Timestamps</span>
+          <ul id="insp-timestamps" class="divide-y divide-[var(--hairline)] font-mono text-xs max-h-36 overflow-y-auto"></ul>
+        </div>
+
+        <!-- QR Studio (White Quiet-Zone Frame) -->
+        <div class="bg-surface border border-h rounded-xl p-4 flex items-center gap-4">
+          <div id="insp-qr" class="p-2 rounded-lg bg-white border border-hs shrink-0"></div>
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-muted">QR Studio</span>
+            <div class="flex items-center gap-2">
+              <button id="insp-dl-png" type="button" class="px-2.5 py-1 rounded bg-tray border border-hs font-mono text-[11px] text-ink">Download PNG</button>
+              <button id="insp-dl-svg" type="button" class="px-2.5 py-1 rounded bg-tray border border-hs font-mono text-[11px] text-ink">Download SVG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Edit + Delete -->
+        <form id="insp-edit-form" class="bg-surface border border-h rounded-xl p-4 flex flex-col gap-3">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Quick Edit</span>
+          <input id="insp-edit-url" type="url" required class="w-full px-3 py-2 rounded-lg bg-tray border border-hs font-mono text-xs text-ink focus:outline-none" />
+          <input id="insp-edit-exp" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-tray border border-hs font-mono text-xs text-ink focus:outline-none" />
+          <div class="flex items-center gap-2">
+            <button type="submit" class="flex-1 h-9 rounded-lg font-mono text-xs font-medium" style="background: var(--ink); color: var(--bg-surface);">Save Changes</button>
+            <button id="insp-delete-btn" type="button" class="h-9 px-3 rounded-lg border font-mono text-xs font-medium" style="color: var(--crimson); border-color: color-mix(in srgb, var(--crimson) 40%, transparent);">Delete</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- API DOCS SLIDE-OVER DRAWER (ALL 10 EXPRESS + MONGODB ENDPOINTS)       -->
+  <!-- ===================================================================== -->
+  <div id="api-docs-backdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex justify-end" aria-hidden="true">
+    <aside role="dialog" aria-modal="true" class="drawer-panel w-full max-w-md h-full flex flex-col overflow-y-auto">
+      <div class="sticky top-0 z-10 px-6 py-4 border-b border-h flex items-center justify-between" style="background: var(--bg-page);">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-accent font-semibold">Express.js &middot; MongoDB</span>
+          <h2 class="font-display font-bold text-lg text-ink">REST API Reference</h2>
+        </div>
+        <button id="close-api-docs-btn" type="button" aria-label="Close API Docs"
+          class="w-8 h-8 rounded-md bg-surface border border-hs flex items-center justify-center text-ink">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="api-docs-list" class="p-6 flex flex-col gap-2.5 font-mono text-xs"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT, SNIPSERVICE & IN-PLACE SCISSOR ENGINE             -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------- */
+      /* 1. WEB AUDIO API MECHANICAL SOUND SYNTHESIZER                       */
+      /* ------------------------------------------------------------------- */
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playScissorSnick() {
+        if (!soundEnabled) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(2450, now);
+        osc.frequency.exponentialRampToValueAtTime(500, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+
+        const bufSize = Math.floor(ctx.sampleRate * 0.06);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1850;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.22, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        noise.connect(filter).connect(nGain).connect(ctx.destination);
+        noise.start(now);
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 2. DYNAMIC HOST & CENTRALIZED SNIPSERVICE (EXPRESS + MONGODB READY) */
+      /* ------------------------------------------------------------------- */
+      const HOUR = 3600 * 1000;
+      const DAY = 24 * HOUR;
+      const NOW = Date.now();
+      const STORAGE_KEY = 'snip_scissor_links_v1';
+
+      function computeHost() {
+        try {
+          const p = window.location.protocol || '';
+          const h = window.location.hostname || '';
+          if (p.startsWith('http') && h && !h.includes('googleusercontent') && !h.includes('webcontainer')) {
+            return window.location.host;
+          }
+        } catch (_) {}
+        return 'localhost:3000';
+      }
+      const HOST = computeHost();
+
+      function seedTimestamps(n, days) {
+        const arr = [];
+        for (let i = 0; i < n; i++) arr.push(new Date(NOW - Math.floor(Math.random() * days * DAY)).toISOString());
+        return arr.sort((a, b) => new Date(b) - new Date(a));
+      }
+
+      const DEFAULT_LINKS = [
+        { id: 's_1', shortCode: 'launch', originalUrl: 'https://linear.app/changelog/2026-q4-precision-release', clicks: 54, createdAt: new Date(NOW - 9 * DAY).toISOString(), expiresAt: null, clickTimestamps: seedTimestamps(54, 7) },
+        { id: 's_2', shortCode: 'express-v5', originalUrl: 'https://expressjs.com/en/guide/routing.html#route-parameters', clicks: 33, createdAt: new Date(NOW - 4 * DAY).toISOString(), expiresAt: new Date(NOW + 18 * DAY).toISOString(), clickTimestamps: seedTimestamps(33, 4) },
+        { id: 's_3', shortCode: 'atlas-docs', originalUrl: 'https://www.mongodb.com/docs/atlas/getting-started/cluster-setup', clicks: 24, createdAt: new Date(NOW - 3 * DAY).toISOString(), expiresAt: new Date(NOW + 25 * DAY).toISOString(), clickTimestamps: seedTimestamps(24, 3) },
+        { id: 's_4', shortCode: 'beta-pass', originalUrl: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/302', clicks: 19, createdAt: new Date(NOW - 2 * DAY).toISOString(), expiresAt: new Date(NOW + 11 * HOUR).toISOString(), clickTimestamps: seedTimestamps(19, 2) },
+        { id: 's_5', shortCode: 'q3-deck', originalUrl: 'https://github.com/expressjs/express/releases/tag/v5.0.0', clicks: 27, createdAt: new Date(NOW - 18 * DAY).toISOString(), expiresAt: new Date(NOW - 2 * DAY).toISOString(), clickTimestamps: seedTimestamps(27, 14) },
+      ];
+
+      const SnipService = {
+        _load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch (_) {}
+          return [...DEFAULT_LINKS];
+        },
+        _save(list) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+        },
+        list() { return this._load(); },
+        getById(id) { return this._load().find((x) => x.id === id) || null; },
+        isAliasAvailable(slug) {
+          return !this._load().some((x) => x.shortCode.toLowerCase() === slug.toLowerCase());
+        },
+        create({ originalUrl, customAlias, expiresAt }) {
+          const list = this._load();
+          const code = customAlias || genCode(5);
+          if (list.some((x) => x.shortCode.toLowerCase() === code.toLowerCase())) {
+            throw new Error(`Alias "${code}" is already taken.`);
+          }
+          const doc = {
+            id: 's_' + Math.random().toString(36).slice(2, 8),
+            shortCode: code,
+            originalUrl: originalUrl.trim(),
+            clicks: 0,
+            createdAt: new Date().toISOString(),
+            expiresAt: expiresAt || null,
+            clickTimestamps: [],
+          };
+          list.unshift(doc);
+          this._save(list);
+          return doc;
+        },
+        update(id, { originalUrl, expiresAt }) {
+          const list = this._load();
+          const idx = list.findIndex((x) => x.id === id);
+          if (idx === -1) return null;
+          list[idx] = { ...list[idx], originalUrl: originalUrl.trim(), expiresAt: expiresAt || null };
+          this._save(list);
+          return list[idx];
+        },
+        remove(id) {
+          const list = this._load().filter((x) => x.id !== id);
+          this._save(list);
+          return true;
+        },
+        recordClick(id) {
+          const list = this._load();
+          const item = list.find((x) => x.id === id);
+          if (!item) return null;
+          item.clicks += 1;
+          item.clickTimestamps.unshift(new Date().toISOString());
+          this._save(list);
+          return item;
+        },
+        stats() {
+          const list = this._load();
+          const totalLinks = list.length;
+          const totalClicks = list.reduce((s, x) => s + x.clicks, 0);
+          const active = list.filter((x) => getStatus(x) !== 'expired').length;
+          const activeRate = totalLinks ? Math.round((active / totalLinks) * 100) : 0;
+          const top = [...list].sort((a, b) => b.clicks - a.clicks)[0] || null;
+          return { totalLinks, totalClicks, activeRate, topCode: top ? top.shortCode : null };
+        },
+      };
+
+      /* ------------------------------------------------------------------- */
+      /* 3. HELPERS                                                          */
+      /* ------------------------------------------------------------------- */
+      function isValidUrl(str) {
+        try {
+          const u = new URL(str.trim());
+          return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch { return false; }
+      }
+      function getStatus(item) {
+        if (!item.expiresAt) return 'active';
+        const diff = new Date(item.expiresAt).getTime() - Date.now();
+        if (diff <= 0) return 'expired';
+        if (diff <= 24 * HOUR) return 'expiring';
+        return 'active';
+      }
+      function formatExpiry(item) {
+        if (!item.expiresAt) return 'NO EXPIRY';
+        const diff = new Date(item.expiresAt).getTime() - Date.now();
+        if (diff <= 0) return 'EXPIRED';
+        const h = Math.floor(diff / HOUR);
+        return h < 24 ? `EXPIRES IN ${Math.max(1, h)}H` : `EXPIRES IN ${Math.floor(h / 24)}D`;
+      }
+      function genCode(len = 5) {
+        const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      function showToast(msg) {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast-item pointer-events-auto px-3.5 py-2 rounded-md bg-surface border border-hs font-mono text-xs text-ink shadow-sm flex items-center gap-2';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full" style="background: var(--emerald);"></span><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 180ms'; setTimeout(() => el.remove(), 200); }, 2000);
+      }
+      function renderQr(container, text, size = 76) {
+        if (typeof window.qrcode !== 'function') return;
+        const qr = window.qrcode(0, 'M'); qr.addData(text); qr.make();
+        container.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+        const svg = container.querySelector('svg');
+        if (svg) { svg.setAttribute('width', String(size)); svg.setAttribute('height', String(size)); svg.classList.add('block'); }
+      }
+      function downloadQr(text, code, type) {
+        if (typeof window.qrcode !== 'function') return;
+        const qr = window.qrcode(0, 'M'); qr.addData(text); qr.make();
+        if (type === 'svg') {
+          const blob = new Blob([qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true })], { type: 'image/svg+xml' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `snip-${code}.svg`; a.click();
+          URL.revokeObjectURL(url);
+        } else {
+          const count = qr.getModuleCount(), scale = 8, margin = 32, size = count * scale + margin * 2;
+          const c = document.createElement('canvas'); c.width = size; c.height = size;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = '#111111';
+          for (let r = 0; r < count; r++) for (let col = 0; col < count; col++) if (qr.isDark(r, col)) ctx.fillRect(margin + col * scale, margin + r * scale, scale, scale);
+          const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `snip-${code}.png`; a.click();
+        }
+      }
+      function cipherScramble(el, finalUrl, dur = 360) {
+        const glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        const prefix = `${HOST}/`;
+        const slug = finalUrl.slice(prefix.length);
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const locked = Math.floor(p * slug.length);
+          let out = prefix;
+          for (let i = 0; i < slug.length; i++) out += i < locked ? slug[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
+          el.textContent = out;
+          if (p < 1) requestAnimationFrame(tick); else el.textContent = finalUrl;
+        }
+        requestAnimationFrame(tick);
+      }
+      function rollCounter(el, target, suffix = '') {
+        const start = performance.now();
+        function frame(now) {
+          const p = Math.min(1, (now - start) / 420);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* ------------------------------------------------------------------- */
+      /* 4. STATE & CONTROLS                                                 */
+      /* ------------------------------------------------------------------- */
+      let activeView = 'shorten';
+      let cutSpeed = 1;
+      let isCutting = false;
+      let selectedExp = 'never';
+      let currentDocId = null;
+      let activeFilter = 'all';
+      let inspectedId = null;
+      let activeRange = '7d';
+      let armedDeleteId = null;
+
+      const tabShorten = document.getElementById('tab-shorten');
+      const tabVault = document.getElementById('tab-vault');
+      const navPill = document.getElementById('nav-pill');
+      const viewShorten = document.getElementById('view-shorten');
+      const viewVault = document.getElementById('view-vault');
+      const urlInput = document.getElementById('url-input');
+      const aliasInput = document.getElementById('alias-input');
+      const aliasBadge = document.getElementById('alias-badge');
+      const dockEl = document.getElementById('command-dock');
+      const dockError = document.getElementById('dock-error');
+      const dockErrorText = document.getElementById('dock-error-text');
+
+      function positionPill(pill, btn) {
+        if (!pill || !btn) return;
+        pill.style.width = `${btn.offsetWidth}px`;
+        pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+      }
+
+      function switchView(view) {
+        activeView = view;
+        if (view === 'shorten') {
+          viewShorten.classList.remove('hidden');
+          viewVault.classList.add('hidden');
+          tabShorten.style.color = 'var(--bg-surface)';
+          tabVault.style.color = '';
+          positionPill(navPill, tabShorten);
+        } else {
+          viewShorten.classList.add('hidden');
+          viewVault.classList.remove('hidden');
+          tabVault.style.color = 'var(--bg-surface)';
+          tabShorten.style.color = '';
+          positionPill(navPill, tabVault);
+          renderVaultStats(true);
+          renderVaultRows();
+          requestAnimationFrame(() => positionPill(document.getElementById('filter-pill'), document.querySelector(`.v-filter[data-filter="${activeFilter}"]`)));
+        }
+      }
+
+      tabShorten.addEventListener('click', () => switchView('shorten'));
+      tabVault.addEventListener('click', () => switchView('vault'));
+      document.getElementById('brand-logo-btn').addEventListener('click', () => switchView('shorten'));
+
+      // Theme Toggle
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'daylight' ? 'obsidian' : 'daylight';
+        html.setAttribute('data-theme', next);
+        document.getElementById('theme-label').textContent = next === 'daylight' ? 'Daylight' : 'Obsidian';
+        document.getElementById('theme-icon').innerHTML = next === 'daylight' ? '&#9728;' : '&#9790;';
+      });
+
+      // Slow-Mo & Sound Toggles
+      document.getElementById('slowmo-toggle-btn').addEventListener('click', (e) => {
+        cutSpeed = cutSpeed === 1 ? 0.5 : 1;
+        const active = cutSpeed === 0.5;
+        e.currentTarget.setAttribute('aria-pressed', String(active));
+        e.currentTarget.style.borderColor = active ? 'var(--accent)' : '';
+        e.currentTarget.style.color = active ? 'var(--accent)' : '';
+      });
+      document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        e.currentTarget.style.color = soundEnabled ? 'var(--ink)' : 'var(--muted)';
+      });
+
+      // Compression Meter
+      function updateCompressionMeter() {
+        const len = urlInput.value.trim().length;
+        const shortLen = HOST.length + 1 + (aliasInput.value.trim().length || 5);
+        const pct = len > 0 ? Math.max(0, Math.round(((len - shortLen) / len) * 100)) : 0;
+        document.getElementById('compression-readout').textContent = `${len} CHARS → ${shortLen} CHARS · -${pct}% SHORTER`;
+        document.getElementById('compression-bar').style.width = `${Math.min(100, pct)}%`;
+      }
+
+      urlInput.addEventListener('input', () => {
+        dockError.classList.add('hidden');
+        dockEl.classList.remove('is-invalid');
+        updateCompressionMeter();
+      });
+
+      aliasInput.addEventListener('input', () => {
+        updateCompressionMeter();
+        const slug = aliasInput.value.trim();
+        if (!slug) { aliasBadge.textContent = 'OPTIONAL'; aliasBadge.style.color = 'var(--muted)'; }
+        else if (!/^[a-zA-Z0-9_-]+$/.test(slug)) { aliasBadge.textContent = 'INVALID'; aliasBadge.style.color = 'var(--crimson)'; }
+        else if (!SnipService.isAliasAvailable(slug)) { aliasBadge.textContent = '✕ TAKEN'; aliasBadge.style.color = 'var(--crimson)'; }
+        else { aliasBadge.textContent = '✓ AVAILABLE'; aliasBadge.style.color = 'var(--emerald)'; }
+      });
+
+      document.getElementById('options-toggle-btn').addEventListener('click', () => {
+        const open = document.getElementById('options-accordion').classList.toggle('is-open');
+        document.getElementById('options-chevron').style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      document.querySelectorAll('.exp-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          selectedExp = pill.dataset.exp;
+          document.querySelectorAll('.exp-pill').forEach((p) => { p.style.background = ''; p.style.color = ''; p.classList.add('text-muted'); });
+          pill.style.background = 'var(--ink)'; pill.style.color = 'var(--bg-surface)'; pill.classList.remove('text-muted');
+        });
+      });
+
+      // 1-Click Sample Long URL
+      document.getElementById('sample-url-btn').addEventListener('click', () => {
+        if (currentDocId) resetCommandBar();
+        urlInput.value = 'https://github.com/expressjs/express/pull/5892/files#diff-9f8a7c6b5e4d3c2b1a098765';
+        updateCompressionMeter();
+        urlInput.focus();
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 5. IN-PLACE 5-PHASE GIANT SCISSOR CUTTING SEQUENCE                  */
+      /* ------------------------------------------------------------------- */
+      function burst16Sparks() {
+        const anchor = document.getElementById('sparks-anchor');
+        anchor.innerHTML = '';
+        for (let i = 0; i < 16; i++) {
+          const s = document.createElement('span');
+          const angle = (i / 16) * Math.PI * 2 + (Math.random() * 0.25 - 0.12);
+          const dist = 26 + Math.random() * 40;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+          const isMetallic = i % 3 === 0;
+          s.style.cssText = `
+            position: absolute;
+            width: ${isMetallic ? 7 : 10}px;
+            height: 2px;
+            background: ${isMetallic ? 'var(--ink)' : 'var(--accent)'};
+            transform: translate(0, 0) rotate(${(angle * 180 / Math.PI).toFixed(0)}deg);
+            transition: transform ${320 / cutSpeed}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${320 / cutSpeed}ms ease-out;
+            opacity: 1;
+          `;
+          anchor.appendChild(s);
+          requestAnimationFrame(() => {
+            s.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(angle * 180 / Math.PI + 35).toFixed(0)}deg)`;
+            s.style.opacity = '0';
+          });
+        }
+      }
+
+      function runInPlaceScissorSequence(doc) {
+        isCutting = true;
+        currentDocId = doc.id;
+        const t = (ms) => Math.round(ms / cutSpeed);
+
+        const brandBtn = document.getElementById('brand-logo-btn');
+        const tape = document.getElementById('inplace-tape');
+        const tapeLeftText = document.getElementById('tape-left-text');
+        const tapeRight = document.getElementById('tape-right');
+        const tapeRightText = document.getElementById('tape-right-text');
+        const cutGuide = document.getElementById('cut-guide-line');
+        const cutFlash = document.getElementById('cut-flash-line');
+        const scissor = document.getElementById('giant-scissor');
+        const upperBlade = document.getElementById('scissor-upper');
+        const lowerBlade = document.getElementById('scissor-lower');
+        const resultOverlay = document.getElementById('inplace-result');
+        const dockActions = document.getElementById('dock-actions');
+        const receiptAcc = document.getElementById('receipt-accordion');
+
+        // Close options tray if open
+        document.getElementById('options-accordion').classList.remove('is-open');
+        document.getElementById('options-chevron').style.transform = 'rotate(0deg)';
+        receiptAcc.classList.remove('is-open');
+        resultOverlay.classList.add('hidden');
+
+        // PHASE 1: In-Place Lock & Cut Guide (~28% split)
+        brandBtn.classList.add('is-cutting');
+        urlInput.style.opacity = '0';
+        urlInput.disabled = true;
+        dockActions.style.opacity = '0.35';
+        dockActions.style.pointerEvents = 'none';
+
+        const splitAt = Math.max(10, Math.min(20, Math.floor(doc.originalUrl.length * 0.28)));
+        tapeLeftText.textContent = doc.originalUrl.slice(0, splitAt);
+        tapeRightText.textContent = doc.originalUrl.slice(splitAt);
+
+        tapeRight.style.transition = 'none';
+        tapeRight.style.transform = 'translate(0, 0) rotate(0deg)';
+        tapeRight.style.opacity = '1';
+        cutGuide.style.opacity = '1';
+        cutFlash.style.opacity = '0';
+        tape.classList.remove('hidden');
+
+        // Align scissor horizontally to the exact cut seam inside the input bar
+        requestAnimationFrame(() => {
+          const leftW = document.getElementById('tape-left').offsetWidth;
+          scissor.style.left = `${leftW + 32}px`;
+          scissor.classList.remove('hidden');
+          scissor.style.transition = 'none';
+          scissor.style.opacity = '0';
+          scissor.style.transform = 'translate(140px, -95px) rotate(-14deg)';
+          upperBlade.style.transition = 'none';
+          lowerBlade.style.transition = 'none';
+          upperBlade.style.transform = 'rotate(0deg)';
+          lowerBlade.style.transform = 'rotate(0deg)';
+
+          // PHASE 2: Giant Scissor Swoop & Wide Open (±32deg)
+          setTimeout(() => {
+            scissor.style.transition = `transform ${t(300)}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${t(160)}ms ease`;
+            scissor.style.opacity = '1';
+            scissor.style.transform = 'translate(0px, 0px) rotate(0deg)';
+            upperBlade.style.transition = `transform ${t(260)}ms cubic-bezier(0.34, 1.56, 0.64, 1)`;
+            lowerBlade.style.transition = `transform ${t(260)}ms cubic-bezier(0.34, 1.56, 0.64, 1)`;
+            upperBlade.style.transform = 'rotate(-32deg)';
+            lowerBlade.style.transform = 'rotate(32deg)';
+          }, t(90));
+        });
+
+        // PHASE 3: THE SNICK! (Blades slam shut 0deg + SFX + Recoil + Flash + 16 Sparks)
+        setTimeout(() => {
+          upperBlade.style.transition = `transform ${t(100)}ms cubic-bezier(0.2, 0.9, 0.3, 1.2)`;
+          lowerBlade.style.transition = `transform ${t(100)}ms cubic-bezier(0.2, 0.9, 0.3, 1.2)`;
+          upperBlade.style.transform = 'rotate(0deg)';
+          lowerBlade.style.transform = 'rotate(0deg)';
+
+          playScissorSnick();
+          dockEl.classList.remove('is-recoil');
+          void dockEl.offsetWidth;
+          dockEl.classList.add('is-recoil');
+
+          cutFlash.style.opacity = '1';
+          setTimeout(() => { cutFlash.style.opacity = '0'; }, t(120));
+          burst16Sparks();
+        }, t(440));
+
+        // PHASE 4: Physical Tail Drop & Scissor Exit + In-Place Cipher Morph
+        setTimeout(() => {
+          // Right severed tail tilts and drops under gravity straight off the bottom of the bar!
+          tapeRight.style.transition = `transform ${t(480)}ms cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity ${t(420)}ms ease-in`;
+          tapeRight.style.transform = 'translate(16px, 115px) rotate(22deg)';
+          tapeRight.style.opacity = '0';
+          cutGuide.style.opacity = '0';
+
+          // Giant scissor glides away to the right
+          scissor.style.transition = `transform ${t(360)}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${t(280)}ms ease`;
+          scissor.style.transform = 'translate(160px, -60px) rotate(10deg)';
+          scissor.style.opacity = '0';
+        }, t(560));
+
+        // PHASE 4b & 5: In-Place Cipher Scramble + Seamless Receipt Unfold (0fr -> 1fr)
+        setTimeout(() => {
+          brandBtn.classList.remove('is-cutting');
+          brandBtn.classList.add('is-success');
+          setTimeout(() => brandBtn.classList.remove('is-success'), 900);
+
+          tape.classList.add('hidden');
+          scissor.classList.add('hidden');
+          dockActions.classList.add('hidden');
+
+          const shortUrl = `${HOST}/${doc.shortCode}`;
+          const pct = Math.max(0, Math.round(((doc.originalUrl.length - shortUrl.length) / doc.originalUrl.length) * 100));
+
+          document.getElementById('inplace-pct-badge').textContent = `-${pct}%`;
+          resultOverlay.classList.remove('hidden');
+          cipherScramble(document.getElementById('inplace-short-link'), shortUrl, 360);
+
+          // Populate & unfold attached receipt tray
+          document.getElementById('receipt-expiry-badge').textContent = formatExpiry(doc);
+          document.getElementById('receipt-orig-url').textContent = doc.originalUrl;
+          document.getElementById('receipt-orig-url').title = doc.originalUrl;
+          document.getElementById('receipt-clicks-count').textContent = doc.clicks;
+          renderQr(document.getElementById('receipt-qr-box'), `https://${shortUrl}`, 74);
+
+          receiptAcc.classList.add('is-open');
+          isCutting = false;
+        }, t(880));
+      }
+
+      function resetCommandBar() {
+        currentDocId = null;
+        document.getElementById('receipt-accordion').classList.remove('is-open');
+        document.getElementById('inplace-result').classList.add('hidden');
+        const dockActions = document.getElementById('dock-actions');
+        dockActions.classList.remove('hidden');
+        dockActions.style.opacity = '1';
+        dockActions.style.pointerEvents = 'auto';
+        urlInput.disabled = false;
+        urlInput.style.opacity = '1';
+        urlInput.value = '';
+        aliasInput.value = '';
+        aliasBadge.textContent = 'OPTIONAL';
+        aliasBadge.style.color = 'var(--muted)';
+        updateCompressionMeter();
+        urlInput.focus();
+      }
+
+      document.getElementById('snip-another-btn').addEventListener('click', resetCommandBar);
+
+      document.getElementById('snip-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isCutting) return;
+        const raw = urlInput.value.trim();
+        if (!isValidUrl(raw)) {
+          dockErrorText.textContent = 'Enter a valid URL starting with http:// or https://.';
+          dockError.classList.remove('hidden');
+          dockEl.classList.add('is-invalid');
+          return;
+        }
+        const alias = aliasInput.value.trim();
+        if (alias && !/^[a-zA-Z0-9_-]+$/.test(alias)) {
+          dockErrorText.textContent = 'Custom alias may only contain letters, numbers, hyphens, or underscores.';
+          dockError.classList.remove('hidden');
+          dockEl.classList.add('is-invalid');
+          return;
+        }
+
+        const customExpVal = document.getElementById('custom-expiry-input').value;
+        let expiresAt = null;
+        if (customExpVal) expiresAt = new Date(customExpVal).toISOString();
+        else if (selectedExp === '24h') expiresAt = new Date(Date.now() + 24 * HOUR).toISOString();
+        else if (selectedExp === '7d') expiresAt = new Date(Date.now() + 7 * DAY).toISOString();
+        else if (selectedExp === '30d') expiresAt = new Date(Date.now() + 30 * DAY).toISOString();
+
+        try {
+          const doc = SnipService.create({ originalUrl: raw, customAlias: alias, expiresAt });
+          document.getElementById('nav-vault-count').textContent = SnipService.list().length;
+          runInPlaceScissorSequence(doc);
+        } catch (err) {
+          dockErrorText.textContent = err.message;
+          dockError.classList.remove('hidden');
+          dockEl.classList.add('is-invalid');
+        }
+      });
+
+      /* Receipt Actions */
+      document.getElementById('receipt-copy-btn').addEventListener('click', (e) => {
+        const doc = SnipService.getById(currentDocId);
+        if (!doc) return;
+        const btn = e.currentTarget;
+        copyText(`https://${HOST}/${doc.shortCode}`);
+        btn.classList.add('is-copied');
+        btn.style.background = 'var(--emerald)';
+        document.getElementById('copy-icon-clip').classList.add('hidden');
+        document.getElementById('copy-icon-check').classList.remove('hidden');
+        document.getElementById('receipt-copy-text').textContent = 'Copied';
+        showToast(`Copied ${HOST}/${doc.shortCode}`);
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.style.background = 'var(--ink)';
+          document.getElementById('copy-icon-clip').classList.remove('hidden');
+          document.getElementById('copy-icon-check').classList.add('hidden');
+          document.getElementById('receipt-copy-text').textContent = 'Copy Link';
+        }, 1600);
+      });
+
+      function triggerRedirect(id, anchorEl) {
+        const doc = SnipService.getById(id);
+        if (!doc) return;
+        if (getStatus(doc) === 'expired') { showToast('410 Gone — Link expired'); return; }
+        const updated = SnipService.recordClick(id);
+        if (anchorEl) {
+          const pop = document.createElement('span');
+          pop.className = 'float-plus-one';
+          pop.textContent = '+1';
+          anchorEl.appendChild(pop);
+          setTimeout(() => pop.remove(), 660);
+        }
+        if (currentDocId === id) document.getElementById('receipt-clicks-count').textContent = updated.clicks;
+        if (inspectedId === id) populateInspector(updated);
+        if (activeView === 'vault') { renderVaultStats(false); renderVaultRows(); }
+        window.open(updated.originalUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      document.getElementById('receipt-redirect-btn').addEventListener('click', (e) => triggerRedirect(currentDocId, e.currentTarget));
+      document.getElementById('inplace-short-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        triggerRedirect(currentDocId, document.getElementById('receipt-redirect-btn'));
+      });
+      document.getElementById('receipt-dl-png').addEventListener('click', () => {
+        const doc = SnipService.getById(currentDocId);
+        if (doc) downloadQr(`https://${HOST}/${doc.shortCode}`, doc.shortCode, 'png');
+      });
+      document.getElementById('receipt-dl-svg').addEventListener('click', () => {
+        const doc = SnipService.getById(currentDocId);
+        if (doc) downloadQr(`https://${HOST}/${doc.shortCode}`, doc.shortCode, 'svg');
+      });
+
+      /* ------------------------------------------------------------------- */
+      /* 6. VIEW 02: VAULT & SHEAR-TO-DELETE                                 */
+      /* ------------------------------------------------------------------- */
+      function renderVaultStats(animate) {
+        const s = SnipService.stats();
+        if (animate) {
+          rollCounter(document.getElementById('stat-links'), s.totalLinks);
+          rollCounter(document.getElementById('stat-clicks'), s.totalClicks);
+          rollCounter(document.getElementById('stat-active'), s.activeRate, '%');
+        } else {
+          document.getElementById('stat-links').textContent = s.totalLinks;
+          document.getElementById('stat-clicks').textContent = s.totalClicks.toLocaleString();
+          document.getElementById('stat-active').textContent = `${s.activeRate}%`;
+        }
+        document.getElementById('stat-top').textContent = s.topCode ? `/${s.topCode}` : '—';
+      }
+
+      function sparklineSvg(tsList) {
+        const b = [0, 0, 0, 0, 0, 0, 0];
+        tsList.forEach((ts) => {
+          const d = Math.floor((Date.now() - new Date(ts).getTime()) / DAY);
+          if (d >= 0 && d < 7) b[6 - d] += 1;
+        });
+        const max = Math.max(1, ...b);
+        const pts = b.map((v, i) => `${i * 7 + 1},${13 - Math.round((v / max) * 11)}`).join(' ');
+        return `<svg width="44" height="14" viewBox="0 0 44 14" fill="none" class="text-muted shrink-0"><polyline points="${pts}" stroke="currentColor" stroke-width="1.4" fill="none" /></svg>`;
+      }
+
+      function renderVaultRows() {
+        const q = document.getElementById('vault-search').value.trim().toLowerCase();
+        const sort = document.getElementById('vault-sort').value;
+        let list = SnipService.list();
+        if (activeFilter !== 'all') list = list.filter((x) => getStatus(x) === activeFilter);
+        if (q) list = list.filter((x) => x.shortCode.toLowerCase().includes(q) || x.originalUrl.toLowerCase().includes(q));
+        if (sort === 'clicks') list.sort((a, b) => b.clicks - a.clicks);
+        else if (sort === 'expiring') list.sort((a, b) => (a.expiresAt ? new Date(a.expiresAt) : Infinity) - (b.expiresAt ? new Date(b.expiresAt) : Infinity));
+        else list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        const container = document.getElementById('vault-rows');
+        container.innerHTML = '';
+        document.getElementById('vault-empty').classList.toggle('hidden', list.length > 0);
+
+        list.forEach((item) => {
+          const st = getStatus(item);
+          const dotColor = st === 'active' ? 'var(--emerald)' : st === 'expiring' ? 'var(--amber)' : 'var(--crimson)';
+          const isArmed = armedDeleteId === item.id;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'vault-row-wrap';
+          const rowHtml = `
+            <div class="grid grid-cols-1 md:grid-cols-[1.3fr_1.6fr_0.9fr_0.9fr_auto] items-center gap-3 md:gap-4 px-5 py-4 hover:bg-tray/50 cursor-pointer transition-colors">
+              <span class="font-mono font-semibold text-sm text-ink truncate">${HOST}/${item.shortCode}</span>
+              <span class="font-mono text-xs text-muted truncate">${item.originalUrl}</span>
+              <div class="flex items-center md:justify-end gap-2">${sparklineSvg(item.clickTimestamps)}<span class="font-mono font-semibold text-sm tabular-nums text-ink">${item.clicks}</span></div>
+              <div class="flex items-center gap-2 font-mono text-xs text-muted"><span class="w-2 h-2 rounded-full" style="background:${dotColor};"></span><span class="capitalize">${st}</span></div>
+              <div class="flex items-center md:justify-end gap-1.5">
+                <button type="button" data-act="copy" class="px-2 py-1 rounded bg-tray border border-h hover:border-[var(--ink)] font-mono text-[11px] text-ink">Copy</button>
+                <button type="button" data-act="inspect" class="px-2 py-1 rounded bg-tray border border-h hover:border-[var(--ink)] font-mono text-[11px] text-ink">Inspect</button>
+                <button type="button" data-act="delete" class="px-2 py-1 rounded border font-mono text-[11px] transition-colors"
+                  style="${isArmed ? 'background: var(--crimson); color: #fff; border-color: var(--crimson);' : 'color: var(--crimson); border-color: color-mix(in srgb, var(--crimson) 35%, transparent);'}">
+                  ${isArmed ? 'Confirm Cut' : 'Delete'}
+                </button>
+              </div>
+            </div>`;
+          wrap.innerHTML = `<div class="row-live">${rowHtml}</div>`;
+
+          wrap.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (btn) {
+              e.stopPropagation();
+              const act = btn.dataset.act;
+              if (act === 'copy') { copyText(`https://${HOST}/${item.shortCode}`); showToast(`Copied ${HOST}/${item.shortCode}`); }
+              else if (act === 'inspect') { openInspector(item.id); }
+              else if (act === 'delete') {
+                if (armedDeleteId !== item.id) { armedDeleteId = item.id; renderVaultRows(); return; }
+                armedDeleteId = null;
+                playScissorSnick();
+                const live = wrap.querySelector('.row-live');
+                const topHalf = document.createElement('div'); topHalf.className = 'shear-half-top'; topHalf.innerHTML = rowHtml;
+                const botHalf = document.createElement('div'); botHalf.className = 'shear-half-bottom'; botHalf.innerHTML = rowHtml;
+                const slash = document.createElement('div'); slash.className = 'shear-slash-line is-slashing';
+                live.style.opacity = '0';
+                wrap.append(topHalf, botHalf, slash);
+                setTimeout(() => wrap.classList.add('is-sheared'), 120);
+                setTimeout(() => wrap.classList.add('is-collapsed'), 360);
+                setTimeout(() => {
+                  SnipService.remove(item.id);
+                  document.getElementById('nav-vault-count').textContent = SnipService.list().length;
+                  renderVaultStats(false);
+                  renderVaultRows();
+                  showToast(`Sheared /${item.shortCode}`);
+                }, 660);
+              }
+              return;
+            }
+            openInspector(item.id);
+          });
+          container.appendChild(wrap);
+        });
+      }
+
+      document.querySelectorAll('.v-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.v-filter').forEach((b) => { b.style.color = ''; b.classList.add('text-muted'); });
+          btn.style.color = 'var(--bg-surface)'; btn.classList.remove('text-muted');
+          positionPill(document.getElementById('filter-pill'), btn);
+          renderVaultRows();
+        });
+      });
+      document.getElementById('vault-search').addEventListener('input', renderVaultRows);
+      document.getElementById('vault-sort').addEventListener('change', renderVaultRows);
+
+      /* ------------------------------------------------------------------- */
+      /* 7. INSPECTOR & API DOCS DRAWERS                                     */
+      /* ------------------------------------------------------------------- */
+      const inspBackdrop = document.getElementById('inspector-backdrop');
+      const apiBackdrop = document.getElementById('api-docs-backdrop');
+
+      function openInspector(id) {
+        const doc = SnipService.getById(id);
+        if (!doc) return;
+        inspectedId = id;
+        populateInspector(doc);
+        inspBackdrop.classList.add('is-open');
+      }
+      function closeInspector() { inspBackdrop.classList.remove('is-open'); inspectedId = null; }
+
+      function populateInspector(doc) {
+        const st = getStatus(doc);
+        document.getElementById('insp-short').textContent = `${HOST}/${doc.shortCode}`;
+        document.getElementById('insp-clicks').textContent = `${doc.clicks.toLocaleString()} clicks`;
+        const stEl = document.getElementById('insp-status');
+        stEl.textContent = st.toUpperCase();
+        stEl.style.color = st === 'active' ? 'var(--emerald)' : st === 'expiring' ? 'var(--amber)' : 'var(--crimson)';
+        stEl.style.background = `color-mix(in srgb, ${stEl.style.color} 14%, transparent)`;
+        document.getElementById('insp-edit-url').value = doc.originalUrl;
+        renderChart(doc, activeRange);
+        renderQr(document.getElementById('insp-qr'), `https://${HOST}/${doc.shortCode}`, 84);
+        const ul = document.getElementById('insp-timestamps');
+        ul.innerHTML = doc.clickTimestamps.length
+          ? doc.clickTimestamps.slice(0, 8).map((ts) => `<li class="py-1.5 flex justify-between"><span class="text-ink tabular-nums">${new Date(ts).toLocaleTimeString()}</span><span style="color:var(--emerald);">302</span></li>`).join('')
+          : '<li class="py-2 text-muted">No clicks recorded yet.</li>';
+      }
+
+      function renderChart(doc, range) {
+        const count = range === '7d' ? 7 : 6;
+        const span = range === '24h' ? 24 * HOUR : range === '7d' ? 7 * DAY : 30 * DAY;
+        const labels = range === '24h' ? ['-20h', '-16h', '-12h', '-8h', '-4h', 'Now'] : range === '7d' ? ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'Yest', 'Today'] : ['W-5', 'W-4', 'W-3', 'W-2', 'W-1', 'Now'];
+        const buckets = new Array(count).fill(0);
+        const step = span / count;
+        doc.clickTimestamps.forEach((ts) => {
+          const age = Date.now() - new Date(ts).getTime();
+          if (age >= 0 && age <= span) buckets[count - 1 - Math.min(count - 1, Math.floor(age / step))] += 1;
+        });
+        const max = Math.max(1, ...buckets);
+        const barsG = document.getElementById('insp-bars'), labelsG = document.getElementById('insp-labels'), tip = document.getElementById('insp-tooltip');
+        barsG.innerHTML = ''; labelsG.innerHTML = ''; tip.classList.add('hidden');
+        const slot = 360 / count, bw = Math.min(26, slot * 0.55);
+        buckets.forEach((v, i) => {
+          const h = Math.max(4, Math.round((v / max) * 78));
+          const x = Math.round(i * slot + (slot - bw) / 2);
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', x); rect.setAttribute('y', 100 - h); rect.setAttribute('width', bw); rect.setAttribute('height', h); rect.setAttribute('rx', '3');
+          rect.setAttribute('fill', i === count - 1 ? 'var(--accent)' : 'var(--ink)');
+          rect.setAttribute('class', 'chart-bar cursor-pointer'); rect.style.animationDelay = `${i * 35}ms`;
+          rect.addEventListener('mouseenter', () => { tip.textContent = `${labels[i]} · ${v} clicks`; tip.classList.remove('hidden'); });
+          rect.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+          barsG.appendChild(rect);
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', Math.round(i * slot + slot / 2)); txt.setAttribute('y', '118'); txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', 'var(--muted)'); txt.setAttribute('font-family', 'JetBrains Mono, monospace'); txt.setAttribute('font-size', '10');
+          txt.textContent = labels[i]; labelsG.appendChild(txt);
+        });
+      }
+
+      document.querySelectorAll('.r-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeRange = tab.dataset.range;
+          document.querySelectorAll('.r-tab').forEach((t) => { t.style.background = ''; t.style.color = ''; t.classList.add('text-muted'); });
+          tab.style.background = 'var(--ink)'; tab.style.color = 'var(--bg-surface)'; tab.classList.remove('text-muted');
+          const doc = SnipService.getById(inspectedId);
+          if (doc) renderChart(doc, activeRange);
+        });
+      });
+
+      document.getElementById('close-insp-btn').addEventListener('click', closeInspector);
+      inspBackdrop.addEventListener('click', (e) => { if (e.target === inspBackdrop) closeInspector(); });
+      document.getElementById('insp-dl-png').addEventListener('click', () => { const d = SnipService.getById(inspectedId); if (d) downloadQr(`https://${HOST}/${d.shortCode}`, d.shortCode, 'png'); });
+      document.getElementById('insp-dl-svg').addEventListener('click', () => { const d = SnipService.getById(inspectedId); if (d) downloadQr(`https://${HOST}/${d.shortCode}`, d.shortCode, 'svg'); });
+      document.getElementById('insp-edit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('insp-edit-url').value.trim();
+        if (!isValidUrl(url)) { showToast('Invalid URL'); return; }
+        const exp = document.getElementById('insp-edit-exp').value;
+        const updated = SnipService.update(inspectedId, { originalUrl: url, expiresAt: exp ? new Date(exp).toISOString() : null });
+        if (updated) { populateInspector(updated); renderVaultRows(); showToast('Link updated'); }
+      });
+      document.getElementById('insp-delete-btn').addEventListener('click', () => {
+        if (!inspectedId) return;
+        SnipService.remove(inspectedId);
+        document.getElementById('nav-vault-count').textContent = SnipService.list().length;
+        closeInspector(); renderVaultStats(false); renderVaultRows(); showToast('Link deleted');
+      });
+
+      // Populate API Docs Drawer
+      const ENDPOINTS = [
+        ['GET', '/api/health', 'Health check & MongoDB connection state'],
+        ['GET', '/api/stats', 'Aggregated link counts, clicks, active %, top link'],
+        ['GET', '/api/urls/check/:alias', 'Live custom alias availability & validation'],
+        ['POST', '/api/urls', 'Shorten long URL with optional custom alias & expiry'],
+        ['GET', '/api/urls', 'List links with ?search=, ?status=, and ?sort='],
+        ['GET', '/api/urls/:id', 'Single link record + 24H/7D/30D analytics buckets'],
+        ['PATCH', '/api/urls/:id', 'Update destination URL or expiration date'],
+        ['DELETE', '/api/urls/:id', 'Permanently delete shortened URL from MongoDB'],
+        ['GET', '/api/urls/:id/qr', 'Generate scannable PNG or SVG QR code'],
+        ['GET', '/:shortCode', 'Check expiry (410), log click timestamp, 302 redirect'],
+      ];
+      document.getElementById('api-docs-list').innerHTML = ENDPOINTS.map(([m, p, d]) => {
+        const bg = m === 'POST' ? 'var(--accent)' : m === 'DELETE' ? 'var(--crimson)' : m === 'PATCH' ? 'var(--amber)' : 'var(--emerald)';
+        return `<div class="bg-surface border border-h rounded-lg p-3"><div class="flex items-center gap-2 mb-1"><span class="px-1.5 py-0.5 rounded text-white font-bold text-[10px]" style="background:${bg};">${m}</span><span class="font-semibold text-ink">${p}</span></div><p class="font-sans text-xs text-muted">${d}</p></div>`;
+      }).join('');
+
+      document.getElementById('open-api-docs-btn').addEventListener('click', () => apiBackdrop.classList.add('is-open'));
+      document.getElementById('close-api-docs-btn').addEventListener('click', () => apiBackdrop.classList.remove('is-open'));
+      apiBackdrop.addEventListener('click', (e) => { if (e.target === apiBackdrop) apiBackdrop.classList.remove('is-open'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeInspector(); apiBackdrop.classList.remove('is-open'); } });
+
+      /* ------------------------------------------------------------------- */
+      /* 8. INIT                                                             */
+      /* ------------------------------------------------------------------- */
+      window.addEventListener('load', () => {
+        document.getElementById('host-readout').textContent = `HOST: ${HOST}`;
+        document.getElementById('alias-prefix').textContent = `${HOST}/`;
+        document.getElementById('nav-vault-count').textContent = SnipService.list().length;
+        updateCompressionMeter();
+        positionPill(navPill, tabShorten);
+      });
+    })();
+  </script>
+</body>
+</html> 

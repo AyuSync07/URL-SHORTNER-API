@@ -1,0 +1,8 @@
+export {
+  SNIP_SPRING,
+  EASE_OUT_EXPO,
+  SPRING_TACTILE,
+  SPRING_TICKET,
+  SPRING_DRAWER,
+  SPRING_TOAST,
+} from './motionConfig.js';
