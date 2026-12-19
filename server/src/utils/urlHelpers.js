@@ -127,6 +127,12 @@ function escapeRegex(value) {
 function getBaseUrl(req) {
   const envBase = process.env.BASE_URL ? process.env.BASE_URL.trim() : '';
   if (envBase) return envBase.replace(/\/+$/, '');
+  if (process.env.VERCEL_URL) {
+    const vercelHost = process.env.VERCEL_URL.trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/+$/, '');
+    return `https://${vercelHost}`;
+  }
   return `${req.protocol}://${req.get('host')}`.replace(/\/+$/, '');
 }
 

@@ -1,16 +1,39 @@
 const mongoose = require('mongoose');
 
+const globalCache = globalThis.__snipMongooseCache || {
+  conn: null,
+  promise: null,
+};
+globalThis.__snipMongooseCache = globalCache;
+
 async function connectDB() {
+  if (globalCache.conn && mongoose.connection.readyState === 1) {
+    return globalCache.conn;
+  }
+
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     throw new Error('MONGODB_URI is not configured in environment.');
   }
 
-  await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 10000,
-  });
+  if (!globalCache.promise) {
+    globalCache.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: 10,
+      })
+      .then((mongooseInstance) => {
+        console.log('MongoDB connected');
+        return mongooseInstance;
+      })
+      .catch((err) => {
+        globalCache.promise = null;
+        throw err;
+      });
+  }
 
-  console.log('MongoDB connected');
+  globalCache.conn = await globalCache.promise;
+  return globalCache.conn;
 }
 
 function getDbStatus() {
@@ -21,6 +44,8 @@ async function disconnectDB() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.connection.close();
   }
+  globalCache.conn = null;
+  globalCache.promise = null;
 }
 
 module.exports = {

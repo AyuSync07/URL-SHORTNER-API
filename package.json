@@ -3,12 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "description": "SNIP — Production-grade MERN URL Shortener & Link Telemetry Console",
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "install:all": "cd server && bun install && cd ../client && bun install",
+    "install:all": "bun install",
     "dev": "concurrently --kill-others-on-fail -n server,client -c \"#FF4D1C,#0D9488\" \"bun run dev:server\" \"bun run dev:client\"",
     "dev:server": "cd server && bun --watch server.js",
     "dev:client": "cd client && bun run dev",
-    "build": "cd server && bun install && cd ../client && bun install && bun run build",
+    "build": "bun install && cd client && bun run build",
     "start": "cd server && bun server.js"
   },
   "devDependencies": {

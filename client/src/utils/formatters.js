@@ -38,9 +38,9 @@ export function getDisplayHost(shortUrl) {
     }
   }
   if (typeof window !== 'undefined' && window.location.host) {
-    return window.location.port === '5173' ? 'localhost:3000' : window.location.host;
+    return window.location.host;
   }
-  return 'localhost:3000';
+  return '';
 }
 
 export function formatDisplayUrl(item) {

@@ -1,0 +1,5 @@
+.env*
+*.log
+reference-*.html
+client/snip-scissor-studio.html
+README.md

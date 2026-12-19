@@ -26,7 +26,7 @@ function ownerSession(req, res, next) {
     res.cookie(COOKIE_NAME, rawToken, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
       maxAge: ONE_YEAR_MS,
       path: '/',
     });

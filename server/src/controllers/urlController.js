@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const QRCode = require('qrcode');
 const Url = require('../models/Url');
-const { getDbStatus } = require('../config/db');
+const { connectDB, getDbStatus } = require('../config/db');
 const {
   DAY_MS,
   isValidHttpUrl,
@@ -82,6 +82,11 @@ function validateObjectId(id, res) {
 }
 
 async function getHealth(_req, res) {
+  try {
+    await connectDB();
+  } catch {
+    // Report disconnected cleanly without exposing credentials or stack traces
+  }
   res.status(200).json({
     status: 'ok',
     database: getDbStatus(),
@@ -189,7 +194,13 @@ async function getStats(req, res, next) {
 
 async function checkAlias(req, res, next) {
   try {
-    const rawAlias = req.params.alias || '';
+    const rawAlias = req.params.alias;
+    if (typeof rawAlias !== 'string') {
+      return res.status(400).json({
+        error: 'INVALID_ALIAS',
+        message: 'Alias must be a string.',
+      });
+    }
     const check = validateCustomAlias(rawAlias);
     if (!check.valid) {
       return res.status(200).json({
@@ -219,7 +230,14 @@ async function checkAlias(req, res, next) {
 
 async function createUrl(req, res, next) {
   try {
-    const { originalUrl, customAlias, expiresAt } = req.body || {};
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({
+        error: 'INVALID_BODY',
+        message: 'Request body must be a JSON object.',
+      });
+    }
+
+    const { originalUrl, customAlias, expiresAt } = req.body;
 
     if (!originalUrl || typeof originalUrl !== 'string' || !isValidHttpUrl(originalUrl)) {
       return res.status(400).json({
@@ -229,11 +247,21 @@ async function createUrl(req, res, next) {
     }
 
     const trimmedUrl = originalUrl.trim();
-    const baseUrl = getBaseUrl(req);
-    if (isSelfReferencingUrl(trimmedUrl, baseUrl)) {
+    const requestOrigin = `${req.protocol}://${req.get('host')}`;
+    if (
+      isSelfReferencingUrl(trimmedUrl, getBaseUrl(req)) ||
+      isSelfReferencingUrl(trimmedUrl, requestOrigin)
+    ) {
       return res.status(400).json({
         error: 'SELF_SHORTENING_FORBIDDEN',
         message: 'Cannot shorten a URL pointing back to this shortener host.',
+      });
+    }
+
+    if (expiresAt !== undefined && expiresAt !== null && typeof expiresAt !== 'string') {
+      return res.status(400).json({
+        error: 'INVALID_EXPIRY',
+        message: 'Expiration date must be a valid ISO date string or null.',
       });
     }
 
@@ -248,25 +276,35 @@ async function createUrl(req, res, next) {
     let shortCode;
     let isCustomAlias = false;
 
-    if (customAlias !== undefined && customAlias !== null && String(customAlias).trim() !== '') {
-      const check = validateCustomAlias(String(customAlias));
-      if (!check.valid) {
+    if (customAlias !== undefined && customAlias !== null) {
+      if (typeof customAlias !== 'string') {
         return res.status(400).json({
           error: 'INVALID_ALIAS',
-          message: check.reason,
+          message: 'Custom alias must be a string.',
         });
       }
+      if (customAlias.trim() !== '') {
+        const check = validateCustomAlias(customAlias);
+        if (!check.valid) {
+          return res.status(400).json({
+            error: 'INVALID_ALIAS',
+            message: check.reason,
+          });
+        }
 
-      const existing = await Url.exists({ shortCode: check.alias });
-      if (existing) {
-        return res.status(409).json({
-          error: 'ALIAS_CONFLICT',
-          message: `Alias "${check.alias}" is already taken.`,
-        });
+        const existing = await Url.exists({ shortCode: check.alias });
+        if (existing) {
+          return res.status(409).json({
+            error: 'ALIAS_CONFLICT',
+            message: `Alias "${check.alias}" is already taken.`,
+          });
+        }
+
+        shortCode = check.alias;
+        isCustomAlias = true;
+      } else {
+        shortCode = await generateUniqueShortCode(Url, 6);
       }
-
-      shortCode = check.alias;
-      isCustomAlias = true;
     } else {
       shortCode = await generateUniqueShortCode(Url, 6);
     }
@@ -287,9 +325,32 @@ async function createUrl(req, res, next) {
 
 async function listUrls(req, res, next) {
   try {
-    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
-    const statusParam = typeof req.query.status === 'string' ? req.query.status.toLowerCase() : 'all';
-    const sortParam = typeof req.query.sort === 'string' ? req.query.sort.toLowerCase() : 'recent';
+    const queryKeys = Object.keys(req.query || {});
+    if (queryKeys.some((k) => k.includes('$') || k.includes('[') || k.includes(']'))) {
+      return res.status(400).json({
+        error: 'INVALID_QUERY',
+        message: 'Unsupported query operator.',
+      });
+    }
+
+    const rawSearch = req.query.search;
+    const rawStatus = req.query.status;
+    const rawSort = req.query.sort;
+
+    if (
+      (rawSearch !== undefined && typeof rawSearch !== 'string') ||
+      (rawStatus !== undefined && typeof rawStatus !== 'string') ||
+      (rawSort !== undefined && typeof rawSort !== 'string')
+    ) {
+      return res.status(400).json({
+        error: 'INVALID_QUERY',
+        message: 'Query parameters search, status, and sort must be strings.',
+      });
+    }
+
+    const search = rawSearch ? rawSearch.trim().slice(0, 100) : '';
+    const statusParam = rawStatus ? rawStatus.toLowerCase() : 'all';
+    const sortParam = rawSort ? rawSort.toLowerCase() : 'recent';
 
     const now = new Date();
     const soon = new Date(now.getTime() + DAY_MS);
@@ -368,7 +429,14 @@ async function updateUrl(req, res, next) {
     const { id } = req.params;
     if (!validateObjectId(id, res)) return;
 
-    const { originalUrl, expiresAt } = req.body || {};
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({
+        error: 'INVALID_BODY',
+        message: 'Request body must be a JSON object.',
+      });
+    }
+
+    const { originalUrl, expiresAt } = req.body;
     const updates = {};
 
     if (originalUrl !== undefined) {
@@ -379,7 +447,11 @@ async function updateUrl(req, res, next) {
         });
       }
       const trimmedUrl = originalUrl.trim();
-      if (isSelfReferencingUrl(trimmedUrl, getBaseUrl(req))) {
+      const requestOrigin = `${req.protocol}://${req.get('host')}`;
+      if (
+        isSelfReferencingUrl(trimmedUrl, getBaseUrl(req)) ||
+        isSelfReferencingUrl(trimmedUrl, requestOrigin)
+      ) {
         return res.status(400).json({
           error: 'SELF_SHORTENING_FORBIDDEN',
           message: 'Cannot redirect a short link back to this shortener host.',
@@ -389,6 +461,12 @@ async function updateUrl(req, res, next) {
     }
 
     if (expiresAt !== undefined) {
+      if (expiresAt !== null && typeof expiresAt !== 'string') {
+        return res.status(400).json({
+          error: 'INVALID_EXPIRY',
+          message: 'Expiration date must be a valid ISO date string or null.',
+        });
+      }
       const expiryResult = parseExpiryInput(expiresAt);
       if (!expiryResult.valid) {
         return res.status(400).json({
